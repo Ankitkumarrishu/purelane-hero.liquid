@@ -1,0 +1,24 @@
+{% comment %}
+  Product image with prototype silhouette fallback.
+  Accepts: product, class (optional extra classes), size: 'shot' | 'stack' | 'hero' | 'tier'
+{% endcomment %}
+{%- liquid
+  assign silhouette = product.metafields.custom.silhouette.value | default: 'kitchen'
+  assign visual_class = 'p-' | append: silhouette
+  assign size = size | default: 'shot'
+-%}
+{%- if product.featured_media -%}
+  <span class="pimg pimg-photo {{ class }}" role="img" aria-label="{{ product.featured_media.alt | default: product.title | escape }}">
+    {{
+      product.featured_media
+      | image_url: width: 600
+      | image_tag:
+        loading: 'lazy',
+        widths: '200, 300, 400, 600',
+        sizes: '(min-width: 860px) 25vw, 45vw',
+        class: 'pimg-photo__img'
+    }}
+  </span>
+{%- else -%}
+  <span class="pimg {{ visual_class }} {{ class }}" role="img" aria-label="{{ product.title | escape }}"></span>
+{%- endif -%}

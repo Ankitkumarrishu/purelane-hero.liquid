@@ -1,0 +1,46 @@
+{% comment %}
+  Price row matching prototype .pr / .prow / .ptag styles.
+  Accepts: product, style: 'card' | 'combo' | 'tag', show_discount_badge
+{% endcomment %}
+{%- liquid
+  assign style = style | default: 'card'
+  assign target = product.selected_or_first_available_variant
+  assign compare_at = target.compare_at_price
+  assign price = target.price
+  assign on_sale = false
+  if compare_at != blank and compare_at > price
+    assign on_sale = true
+    assign discount_pct = compare_at | minus: price | times: 100 | divided_by: compare_at
+  endif
+-%}
+{%- if style == 'tag' -%}
+  <div class="glass-2 ptag">
+    {%- if label != blank -%}<span class="lbl">{{ label }}</span>{%- endif -%}
+    <span class="val">
+      <strong>{{ price | money_without_trailing_zeros }}</strong>
+      {%- if on_sale -%}<s>{{ compare_at | money_without_trailing_zeros }}</s>{%- endif -%}
+    </span>
+    {%- if on_sale and show_discount_badge -%}
+      <span class="cut">{{ discount_pct }}% off</span>
+    {%- elsif save_label != blank -%}
+      <span class="cut">{{ save_label }}</span>
+    {%- endif -%}
+  </div>
+{%- elsif style == 'combo' -%}
+  <div class="prow">
+    <strong>{{ price | money_without_trailing_zeros }}</strong>
+    {%- if on_sale -%}<s>{{ compare_at | money_without_trailing_zeros }}</s>{%- endif -%}
+    {%- if save_label != blank -%}<em>{{ save_label }}</em>{%- endif -%}
+  </div>
+{%- elsif style == 'tier' -%}
+  <div class="price">
+    {{ price | money_without_trailing_zeros }}
+    {%- if on_sale -%} <s>{{ compare_at | money_without_trailing_zeros }}</s>{%- endif -%}
+  </div>
+{%- else -%}
+  <div class="pr">
+    <strong>{{ price | money_without_trailing_zeros }}</strong>
+    {%- if on_sale -%}<s>{{ compare_at | money_without_trailing_zeros }}</s>{%- endif -%}
+    {%- if on_sale and show_discount_badge != false -%}<em>{{ discount_pct }}% off</em>{%- endif -%}
+  </div>
+{%- endif -%}

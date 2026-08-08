@@ -1,0 +1,185 @@
+<div class="purelane-main">
+<section class="sec" id="bundles" data-scene="{{ section.settings.scene_depth }}">
+  <div class="wrap">
+    <div class="glass sec-pad rv" style="margin-bottom:16px">
+      <div class="panel-head" style="margin-bottom:0">
+        {%- if section.settings.kicker != blank -%}
+          <span class="kicker">{{ section.settings.kicker }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="d2" style="margin-top:12px">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.lede != blank -%}
+          <p class="lede" style="margin:0 auto">{{ section.settings.lede }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+    <div class="tiers">
+      {%- for block in section.blocks -%}
+        {%- assign tier_class = 'glass tier rv' -%}
+        {%- if block.settings.featured -%}
+          {%- assign tier_class = tier_class | append: ' best rv-d2' -%}
+        {%- elsif forloop.index == 3 -%}
+          {%- assign tier_class = tier_class | append: ' rv-d3' -%}
+        {%- endif -%}
+        {%- assign bundle_product = block.settings.product -%}
+        {%- assign stack_size = block.settings.preview_products.count -%}
+        <article class="{{ tier_class }}" {{ block.shopify_attributes }}>
+          {%- if block.settings.tag != blank -%}
+            <span class="tag">{{ block.settings.tag }}</span>
+          {%- endif -%}
+          {%- if stack_size > 0 -%}
+            <div class="tierpix{% if stack_size >= 5 %} five{% endif %}" aria-hidden="true">
+              {%- for preview in block.settings.preview_products -%}
+                {% render 'purelane-product-visual', product: preview %}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          <div class="qty">
+            {{ block.settings.quantity }}
+            <small>{{ block.settings.quantity_label | default: 'Products' }}</small>
+          </div>
+          {%- if bundle_product != blank -%}
+            {% render 'purelane-price-row', product: bundle_product, style: 'tier' %}
+          {%- elsif block.settings.price != blank -%}
+            <div class="price">{{ block.settings.price }}</div>
+          {%- endif -%}
+          {%- if block.settings.per_product_note != blank -%}
+            <p class="body-s" style="font-size:12px">{{ block.settings.per_product_note }}</p>
+          {%- endif -%}
+          {%- if block.settings.features != blank -%}
+            <ul>
+              {%- assign features = block.settings.features | newline_to_br | split: '<br />' -%}
+              {%- for feature in features -%}
+                {%- if feature != blank -%}
+                  <li>
+                    {% render 'purelane-icons', icon: 'check-sm' %}
+                    {{ feature | strip }}
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+          {%- assign btn_class = 'btn btn-ghost' -%}
+          {%- if block.settings.featured -%}
+            {%- assign btn_class = 'btn btn-primary' -%}
+          {%- endif -%}
+          <a class="{{ btn_class }}" href="{{ block.settings.button_link | default: bundle_product.url | default: '#shop' }}">
+            {{ block.settings.button_label | default: 'Build this box' }}
+            {%- if block.settings.featured -%}
+              {% render 'purelane-icons', icon: 'arrow' %}
+            {%- endif -%}
+          </a>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+</div>
+
+{% schema %}
+{
+  "name": "Purelane bundles",
+  "tag": "section",
+  "class": "purelane-section",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Build your bundle"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "One box. Every room."
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Lead text",
+      "default": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way."
+    },
+    {
+      "type": "range",
+      "id": "scene_depth",
+      "label": "Background scene depth",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Bundle tier",
+      "limit": 3,
+      "settings": [
+        { "type": "text", "id": "tag", "label": "Tag", "default": "Starter" },
+        { "type": "text", "id": "quantity", "label": "Quantity", "default": "2" },
+        { "type": "text", "id": "quantity_label", "label": "Quantity label", "default": "Products" },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Bundle product (price source)"
+        },
+        {
+          "type": "product_list",
+          "id": "preview_products",
+          "label": "Preview products in row",
+          "limit": 5
+        },
+        { "type": "text", "id": "price", "label": "Price fallback (if no product)" },
+        { "type": "text", "id": "per_product_note", "label": "Per-product note", "default": "Flat ₹174 per product" },
+        {
+          "type": "textarea",
+          "id": "features",
+          "label": "Features (one per line)",
+          "default": "Pick any two products\nFree shipping across India"
+        },
+        { "type": "checkbox", "id": "featured", "label": "Featured tier", "default": false },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Build this box" },
+        { "type": "url", "id": "button_link", "label": "Button link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane bundles",
+      "blocks": [
+        {
+          "type": "tier",
+          "settings": {
+            "tag": "Starter",
+            "quantity": "2",
+            "per_product_note": "Flat ₹174 per product",
+            "features": "Pick any two products\nFree shipping across India"
+          }
+        },
+        {
+          "type": "tier",
+          "settings": {
+            "tag": "Most popular",
+            "quantity": "3",
+            "per_product_note": "Flat ₹166 per product",
+            "features": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India",
+            "featured": true
+          }
+        },
+        {
+          "type": "tier",
+          "settings": {
+            "tag": "Whole home",
+            "quantity": "5",
+            "per_product_note": "Flat ₹160 per product",
+            "features": "Pick any five products\nEvery room in one order\nFree shipping across India"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

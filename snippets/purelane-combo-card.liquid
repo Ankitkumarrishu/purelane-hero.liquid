@@ -1,0 +1,62 @@
+{% comment %}
+  Combo card from a bundle product + stack items.
+  Accepts: product, stack_products (array), stack_captions (array), save_label, flag_label, highlight, description, button_style, section_id
+{% endcomment %}
+{%- liquid
+  assign combo_class = 'glass combo'
+  if highlight
+    assign combo_class = combo_class | append: ' hero-combo'
+  endif
+  assign btn_class = 'btn btn-ghost'
+  if button_style == 'primary'
+    assign btn_class = 'btn btn-primary'
+  endif
+  assign captions = stack_captions | default: '' | newline_to_br | split: '<br />'
+  assign variant = product.selected_or_first_available_variant
+  assign compare_total = 0
+  for stack_product in stack_products
+    assign stack_variant = stack_product.selected_or_first_available_variant
+    if stack_variant.compare_at_price > stack_variant.price
+      assign compare_total = compare_total | plus: stack_variant.compare_at_price
+    else
+      assign compare_total = compare_total | plus: stack_variant.price
+    endif
+  endfor
+-%}
+<article class="{{ combo_class }} rv">
+  <div class="tray">
+    {%- if save_label != blank -%}
+      <span class="save">{{ save_label }}</span>
+    {%- endif -%}
+    {%- if flag_label != blank -%}
+      <span class="flag">{{ flag_label }}</span>
+    {%- endif -%}
+    <div class="stack">
+      {%- for stack_product in stack_products -%}
+        {%- unless forloop.first -%}<span class="plus" aria-hidden="true">+</span>{%- endunless -%}
+        <span class="it">
+          {% render 'purelane-product-visual', product: stack_product, class: 'stack-item' %}
+          <span>{{ captions[forloop.index0] | default: stack_product.title }}</span>
+        </span>
+      {%- endfor -%}
+    </div>
+  </div>
+  <div class="body">
+    <h3>{{ product.title }}</h3>
+    <div class="cnt">{{ stack_products.size }} products</div>
+    {%- if description != blank -%}
+      <p class="inc">{{ description }}</p>
+    {%- elsif product.description != blank -%}
+      <p class="inc">{{ product.description | strip_html | truncate: 180 }}</p>
+    {%- endif -%}
+    {% render 'purelane-price-row', product: product, style: 'combo', save_label: save_label %}
+    <div class="fine">{{ 'sections.purelane_combos.fine_print' | t }}</div>
+    <form method="post" action="{{ routes.cart_add_url }}">
+      <input type="hidden" name="id" value="{{ variant.id }}">
+      <button type="submit" class="{{ btn_class }}" name="add">
+        {{ 'sections.purelane_combos.shop_bundle' | t }}
+        {% render 'purelane-icons', icon: 'arrow' %}
+      </button>
+    </form>
+  </div>
+</article>

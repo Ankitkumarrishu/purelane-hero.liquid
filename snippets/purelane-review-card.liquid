@@ -1,0 +1,17 @@
+{% comment %}
+  Review card for marquee rail.
+  Accepts: review metaobject OR block settings: title, body, author, product_label, rating
+{% endcomment %}
+<article class="glass-2 rcard">
+  <div class="st" aria-hidden="true">
+    {%- assign stars = rating | default: 5 | round -%}
+    {%- for i in (1..stars) -%}&#9733;{%- endfor -%}
+  </div>
+  {%- if title != blank -%}<h5>{{ title }}</h5>{%- endif -%}
+  {%- if body != blank -%}<p>{{ body }}</p>{%- endif -%}
+  <div class="who">
+    {% render 'purelane-icons', icon: 'check' %}
+    <b>{{ author }}</b>
+    {%- if product_label != blank -%}<span>&middot; {{ product_label }}</span>{%- endif -%}
+  </div>
+</article>

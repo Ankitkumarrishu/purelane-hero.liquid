@@ -1,0 +1,42 @@
+{% comment %}
+  Shop shelf product card. Accepts: product, reveal_delay (0-5), section_id
+{% endcomment %}
+{%- liquid
+  assign reveal_class = 'rv'
+  assign delay_num = reveal_delay | default: 0 | plus: 0
+  assign delay_mod = delay_num | modulo: 4
+  if delay_mod > 0
+    assign reveal_class = reveal_class | append: ' rv-d' | append: delay_mod
+  endif
+  assign badge = product.metafields.custom.badge_label.value
+  assign rating = product.metafields.reviews.rating.value.rating | default: product.metafields.custom.rating.value
+  assign rating_count = product.metafields.reviews.rating_count | default: product.metafields.custom.review_count.value
+  assign variant = product.selected_or_first_available_variant
+-%}
+<article class="glass card {{ reveal_class }}">
+  <a href="{{ product.url }}" class="card-link" tabindex="-1" aria-hidden="true">
+    <div class="shot">
+      {%- if badge != blank -%}
+        <span class="pill">{{ badge }}</span>
+      {%- endif -%}
+      {% render 'purelane-product-visual', product: product %}
+    </div>
+  </a>
+  <h4><a href="{{ product.url }}">{{ product.title }}</a></h4>
+  {%- if rating != blank -%}
+    <div class="rate"><b>★ {{ rating }}</b>{%- if rating_count != blank -%} · {{ rating_count }} reviews{%- endif -%}</div>
+  {%- endif -%}
+  {% render 'purelane-price-row', product: product, style: 'card' %}
+  {%- if product.available -%}
+    <form method="post" action="{{ routes.cart_add_url }}" class="purelane-add-form">
+      <input type="hidden" name="id" value="{{ variant.id }}">
+      <button type="submit" class="btn btn-ghost btn-sm" name="add">
+        {{ 'products.product.add_to_cart' | t }}
+      </button>
+    </form>
+  {%- else -%}
+    <button type="button" class="btn btn-ghost btn-sm" disabled aria-disabled="true">
+      {{ 'products.product.sold_out' | t }}
+    </button>
+  {%- endif -%}
+</article>

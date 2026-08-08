@@ -1,0 +1,274 @@
+<div class="purelane-main">
+<section class="hero" data-scene="{{ section.settings.scene_depth }}" id="purelane-hero-{{ section.id }}">
+  <div class="hero-grid">
+    <div class="badges glass-2" aria-label="{{ 'sections.purelane_hero.badges_label' | t }}">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'badge' -%}
+          <div class="badge" {{ block.shopify_attributes }}>
+            <span class="bi">
+              {%- case block.settings.icon -%}
+                {%- when 'leaf' -%}{% render 'purelane-icons', icon: 'leaf' %}
+                {%- when 'shield' -%}{% render 'purelane-icons', icon: 'shield' %}
+                {%- else -%}{% render 'purelane-icons', icon: 'ban' %}
+              {%- endcase -%}
+            </span>
+            <span>{{ block.settings.label | newline_to_br }}</span>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="hero-copy">
+      <h1 class="d1 rv in">
+        {{ section.settings.heading_line_1 }}<br>
+        {{ section.settings.heading_line_2 }}<br>
+        <span class="lime">{{ section.settings.heading_accent }}</span>
+      </h1>
+      <div class="rule rv rv-d1">
+        <i></i>
+        {% render 'purelane-icons', icon: 'leaf' %}
+        <i></i>
+      </div>
+      {%- if section.settings.lede != blank -%}
+        <p class="lede rv rv-d2">{{ section.settings.lede }}</p>
+      {%- endif -%}
+      <div class="hero-cta rv rv-d3">
+        {%- if section.settings.primary_label != blank -%}
+          <a class="btn btn-primary" href="{{ section.settings.primary_link }}">
+            {{ section.settings.primary_label }}
+            {% render 'purelane-icons', icon: 'arrow' %}
+          </a>
+        {%- endif -%}
+        {%- if section.settings.secondary_label != blank -%}
+          <a class="btn btn-ghost" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label }}</a>
+        {%- endif -%}
+      </div>
+
+      <div class="badgestrip rv rv-d4">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'badge' -%}
+            <div class="glass-2" {{ block.shopify_attributes }}>
+              {%- case block.settings.icon -%}
+                {%- when 'leaf' -%}{% render 'purelane-icons', icon: 'leaf' %}
+                {%- when 'shield' -%}{% render 'purelane-icons', icon: 'shield' %}
+                {%- else -%}{% render 'purelane-icons', icon: 'ban' %}
+              {%- endcase -%}
+              {{ block.settings.mobile_label | default: block.settings.label | strip_html }}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <div class="hero-prod" id="heroProd">
+      <div class="hstage" id="hstage">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'slide' -%}
+            {%- assign slide_count = block.settings.product_list.count -%}
+            {%- if slide_count == 0 and block.settings.product_1 != blank -%}
+              {%- assign slide_count = 1 -%}
+              {%- if block.settings.product_2 != blank -%}{%- assign slide_count = 2 -%}{%- endif -%}
+              {%- if block.settings.product_3 != blank -%}{%- assign slide_count = 3 -%}{%- endif -%}
+            {%- endif -%}
+            <div class="hslide hs{{ slide_count }}{% if forloop.first %} on{% endif %}" data-n="{{ slide_count }}" {{ block.shopify_attributes }}>
+              {%- if block.settings.product_list.count > 0 -%}
+                {%- for product in block.settings.product_list -%}
+                  {%- assign delay_class = 'd' | append: forloop.index -%}
+                  {%- assign silhouette = product.metafields.custom.silhouette.value | default: 'kbtl' -%}
+                  <span class="hp p-{{ silhouette }} {{ delay_class }}" role="img" aria-label="{{ product.title | escape }}"></span>
+                {%- endfor -%}
+              {%- else -%}
+                {%- if block.settings.product_1 != blank -%}
+                  {%- assign s1 = block.settings.product_1.metafields.custom.silhouette.value | default: 'kbtl' -%}
+                  <span class="hp p-{{ s1 }} a d1" role="img" aria-label="{{ block.settings.product_1.title | escape }}"></span>
+                {%- endif -%}
+                {%- if block.settings.product_2 != blank -%}
+                  {%- assign s2 = block.settings.product_2.metafields.custom.silhouette.value | default: 'tbtl' -%}
+                  <span class="hp p-{{ s2 }} b d2" role="img" aria-label="{{ block.settings.product_2.title | escape }}"></span>
+                {%- endif -%}
+                {%- if block.settings.product_3 != blank -%}
+                  {%- assign s3 = block.settings.product_3.metafields.custom.silhouette.value | default: 'mbtl' -%}
+                  <span class="hp p-{{ s3 }} c d3" role="img" aria-label="{{ block.settings.product_3.title | escape }}"></span>
+                {%- endif -%}
+              {%- endif -%}
+              {%- if block.settings.price_product != blank -%}
+                {% render 'purelane-price-row',
+                  product: block.settings.price_product,
+                  style: 'tag',
+                  label: block.settings.price_label,
+                  save_label: block.settings.save_label,
+                  show_discount_badge: true
+                %}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      <div class="hdots" id="hdots" role="tablist" aria-label="{{ 'sections.purelane_hero.stage_label' | t }}">
+        {%- assign slide_index = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'slide' -%}
+            <button type="button" class="{% if slide_index == 0 %}on{% endif %}" aria-label="{{ 'sections.purelane_hero.show_products' | t: count: slide_index | plus: 1 }}" role="tab" aria-selected="{% if slide_index == 0 %}true{% else %}false{% endif %}"></button>
+            {%- assign slide_index = slide_index | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+{% schema %}
+{
+  "name": "Purelane hero",
+  "tag": "section",
+  "class": "purelane-section purelane-hero-section",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading_line_1",
+      "label": "Heading line 1",
+      "default": "Clean"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_2",
+      "label": "Heading line 2",
+      "default": "That"
+    },
+    {
+      "type": "text",
+      "id": "heading_accent",
+      "label": "Heading accent",
+      "default": "Lasts"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Lead text",
+      "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it."
+    },
+    {
+      "type": "text",
+      "id": "primary_label",
+      "label": "Primary button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "primary_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_label",
+      "label": "Secondary button label",
+      "default": "How it works"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "range",
+      "id": "scene_depth",
+      "label": "Background scene depth",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 1
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Promise badge",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "leaf", "label": "Plant" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "ban", "label": "Zero chemicals" }
+          ],
+          "default": "leaf"
+        },
+        {
+          "type": "textarea",
+          "id": "label",
+          "label": "Desktop label",
+          "default": "Plant\npowered"
+        },
+        {
+          "type": "text",
+          "id": "mobile_label",
+          "label": "Mobile strip label",
+          "default": "Plant powered"
+        }
+      ]
+    },
+    {
+      "type": "slide",
+      "name": "Product stage slide",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "product_list",
+          "id": "product_list",
+          "label": "Products in slide (1–3)",
+          "limit": 3
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Product 1 (fallback)"
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Product 2 (fallback)"
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "Product 3 (fallback)"
+        },
+        {
+          "type": "product",
+          "id": "price_product",
+          "label": "Product for price tag"
+        },
+        {
+          "type": "text",
+          "id": "price_label",
+          "label": "Price tag label",
+          "default": "Single bottle"
+        },
+        {
+          "type": "text",
+          "id": "save_label",
+          "label": "Save badge override"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane hero",
+      "blocks": [
+        { "type": "badge", "settings": { "icon": "leaf", "label": "Plant\npowered", "mobile_label": "Plant powered" } },
+        { "type": "badge", "settings": { "icon": "shield", "label": "Safe for\nkids & pets", "mobile_label": "Kids & pet safe" } },
+        { "type": "badge", "settings": { "icon": "ban", "label": "Zero harsh\nchemicals", "mobile_label": "Zero harsh chem" } },
+        { "type": "slide", "settings": { "price_label": "Single bottle" } },
+        { "type": "slide", "settings": { "price_label": "Any 2 products", "save_label": "Save ₹249" } },
+        { "type": "slide", "settings": { "price_label": "Any 3 products", "save_label": "Save ₹398" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
